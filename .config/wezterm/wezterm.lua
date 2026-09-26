@@ -20,11 +20,14 @@ config.font_size = 12
  ]]
 local color = "Modus-Vivendi"
 
-local color = "Modus-Vivendi"
-local color = "GruvboxDark"
--- local color = "SynthwaveAlpha"
+color = "GruvboxDark"
+color = "Mono (terminal.sexy)"
+color = "Modus-Operandi"
+color = "Modus-Vivendi"
+--config.colors = require 'themes.meltbus'
 config.color_scheme = color
 local font = "Consolas"
+
 font = "Fira Code"
 -- font = "JetBrains Mono"
 -- font = "mononoki"
@@ -45,7 +48,7 @@ config.font_size = 12
 --config.font = wezterm.font("JetBrains Mono")
 
 --tab bar
-config.hide_tab_bar_if_only_one_tab = false
+config.hide_tab_bar_if_only_one_tab = true
 config.tab_bar_at_bottom = true
 config.use_fancy_tab_bar = false
 config.tab_and_split_indices_are_zero_based = false
@@ -76,14 +79,14 @@ config.keys = {
         }
     },
     {
-      key = 't',
-      mods = 'LEADER',
-      action = wezterm.action.SpawnTab 'CurrentPaneDomain',
-    },
-    {
         key = 'c',
         mods = 'LEADER',
-        action = wezterm.action.CloseCurrentPane { confirm = false},
+        action = wezterm.action.SpawnTab 'CurrentPaneDomain',
+    },
+    {
+        key = 'x',
+        mods = 'LEADER',
+        action = wezterm.action.CloseCurrentPane { confirm = false },
     },
     {
         key = 'a',

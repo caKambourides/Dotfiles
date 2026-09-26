@@ -1,20 +1,20 @@
 ignore-empty-password
-disable-caps-lock-text
-font=Fira Sans
+#disable-caps-lock-text
+font=monospace
+#font-size=40
 indicator
 indicator-radius=120
-indicator-thickness=20
+indicator-thickness=7
 clock
 timestr=%I:%M %p
-datestr=%A, %d %B
+datestr=%d %B
 
-image=/home/charalambos/Pictures/papes/1743295573265018.png 
+#image=
 scaling=fit
 effect-blur=7x5
 effect-vignette=0.5:0.5
 
 color=11111111
-indicator-thickness=7
 ring-color=00000033
 #key-hl-color=6d33ff
 layout-bg-color=111826
