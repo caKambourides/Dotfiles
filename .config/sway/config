@@ -14,26 +14,39 @@ set $down j
 set $up k
 set $right l
 # Your preferred terminal emulator
-set $term alacritty
+set $term wezterm
 # Your preferred application launcher
 #set $menu wmenu-run
-set $menu wofi
+set $menu fuzzel
+set $wallpaper /home/charalambos/Pictures/papes/world2.png
+#set $menu wofi
+set $lock swaylock --image=$wallpaper
+
 
 ### Border
 # Remove title bars and borders
-default_border none
-default_floating_border none
+# default_border none
+# default_floating_border none
 
 ### Output configuration
 #
 # Default wallpaper (more resolutions are available in @datadir@/backgrounds/sway/)
-output * bg /home/charalambos/Pictures/papes/1743295573265018.png fill
+output * bg $wallpaper fill
 #
 # Example configuration:
 #
 #   output HDMI-A-1 resolution 1920x1080 position 1920,0
 #
 # You can get the names of your outputs by running: swaymsg -t get_outputs
+
+
+output HDMI-A-1 resolution 1920x1080 position 0 0
+output eDP-1 position 1920 0
+#tablet fix
+#swaymsg input "1386:884:Wacom_Intuos_S_Pen" map_to_output HDMI-A-1
+input "1386:884:Wacom_Intuos_S_Pen" {
+    map_to_output HDMI-A-1
+}
 
 ### Idle configuration
 #
@@ -66,18 +79,36 @@ output * bg /home/charalambos/Pictures/papes/1743295573265018.png fill
 # You can also configure each device individually.
 # Read `man 5 sway-input` for more information about this section.
 
+
+input * {
+    xkb_layout "us,gr"
+    xkb_options "grp:alt_shift_toggle"
+}
 ### Key bindings
 #
 # Basics:
 #
-    # Start a terminal
-    bindsym $mod+Return exec $term
+    bindsym --to-code {
+        # Start your launcher
+        $mod+d exec $menu
+        $mod+Shift+q kill
+        $mod+Return exec $term
+        $mod+grave move scratchpad 
+        $mod+Escape exec $lock
+        $mod+Shift+b border toggle
+        #TODO FIX PATH
+        $mod+u exec /home/charalambos/bash/scripts/bookmarks
+        $mod+o exec /home/charalambos/bash/scripts/search
+        $mod+n exec emacsclient -c ~/Documents/notes/main.org
+        $mod+m exec emacsclient -c
+        $mod+Shift+s exec screengrab
 
-    # Kill focused window
-    bindsym $mod+Shift+q kill
+        # Reload the configuration file
+        $mod+Shift+c reload
 
-    # Start your launcher
-    bindsym $mod+d exec $menu
+        # Exit sway (logs you out of your Wayland session)
+        $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+    }     
 
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
@@ -86,11 +117,6 @@ output * bg /home/charalambos/Pictures/papes/1743295573265018.png fill
     # mouse button for dragging.
     floating_modifier $mod normal
 
-    # Reload the configuration file
-    bindsym $mod+Shift+c reload
-
-    # Exit sway (logs you out of your Wayland session)
-    bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 #
 # Moving around:
 #
@@ -224,25 +250,36 @@ bindsym $mod+r mode "resize"
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 
     # Special key to take a screenshot with grim
-    bindsym Print exec grim
+    # bindsym Print exec grim
 
 #
-# Status Bar:
-#
-# Read `man 5 sway-bar` for more information about this section.
-# bar {
-#     position top
+#Status Bar:
 
-#     # When the status_command prints a new line to stdout, swaybar updates.
-#     # The default just shows the current date and time.
-#     status_command while date +'%Y-%m-%d %X'; do sleep 1; done
+#Read `man 5 sway-bar` for more information about this section.
+bar {
+    position bottom
 
-#     colors {
-#         statusline #ffffff
-#         background #323232
-#         inactive_workspace #32323200 #32323200 #5c5c5c
-#     }
-# }
-exec --no-startup-id waybar
+    # When the status_command prints a new line to stdout, swaybar updates.
+    # The default just shows the current date and time.
+    # status_command i3status
+    
+    status_command i3status-rs
 
-include @sysconfdir@/sway/config.d/*
+     colors {
+    #     statusline #ffffff
+
+        # separator #666666
+        background #222222
+        statusline #222222
+        #focused_workspace #0088CC #0088CC #ffffff
+        #active_workspace #333333 #333333 #ffffff
+        #inactive_workspace #333333 #333333 #888888
+        #urgent_workspace #2f343a #900000 #ffffff
+    #     inactive_workspace #323232 #323232 #5c5c5c
+     }
+}
+
+# exec --no-startup-id waybar
+include config.d/*
+exec dex --autostart --environment Sway # automatically start stuff in /etc/xdg/autostart
+# exec systemctl --user start dunst.service
