@@ -1,22 +1,24 @@
 
 {
     "layer": "top",
-    "height": 30, 
+    "height": 30,
     "spacing": 4,
 
-    "modules-left": ["river/tags", "river/mode"],
+    "modules-left": [
+    "river/tags"
+    ],
     "modules-center": ["river/window"],
 
     "modules-right": ["backlight", "pulseaudio", "disk", "memory", "cpu", "battery", "network", "clock"],
 
     "modules-right": [
-        "backlight", 
-        "pulseaudio", 
-        "disk", 
-        "memory", 
-        "cpu", 
-        "battery", 
-        "network", 
+        "backlight",
+        "pulseaudio",
+        "disk",
+        "memory",
+        "cpu",
+        "battery",
+        "network",
         "clock"
     ],
 
@@ -37,6 +39,10 @@
             "default": ""
         }
    },
+    "river/window": {
+        "max-length": 60,
+        "format": "{}"
+    },
     "hyprland/window": {
         "format": "{}",
         "rewrite": {
