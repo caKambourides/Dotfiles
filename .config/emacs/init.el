@@ -3,6 +3,7 @@
 ;;; Code:
 ;; enable package.el
 (require 'package)
+
 (setq package-archives
       '(("gnu"   . "https://elpa.gnu.org/packages/")
         ("melpa" . "https://melpa.org/packages/")))
@@ -10,18 +11,11 @@
 ;; might be unnecessary:
 (package-initialize)
 
-
-;; Add lisp directory to load-path
-;; (add-to-list 'load-path
-;;              (expand-file-name "lisp" user-emacs-directory))
-;; (load "ui")
-;; (load "modal")
-;; (load "navigation")
-;; (load "orgmode")
-;; (load "programming")
-;; (load "keybindings")
-;; (load "startup")
-
+;;;; REQUIRES
+;; (require 'scratch)
+;; (require 'llm)
+;; (require 'personal)
+;; (require 'terminal)
 
 
 ;;; sane defaults
@@ -44,16 +38,6 @@
 ;;;; By default, Emacs requires you to hit ESC three times to escape quit the minibuffer
 (global-set-key [escape] 'keyboard-escape-quit)
 
-;;;; copy paste from emacs to os (wl or x)
-(use-package xclip
-    :defer t
-    :ensure t
-    :hook (after-init . xclip-mode))
-;; send paste from tty to OS
-;; (use-package clipetty
-;;   :ensure t
-;;   :hook (after-init . global-clipetty-mode))
-;; adjust scroll speed
 (setq mouse-wheel-scroll-amount
       '(5
         ((shift) . hscroll)
@@ -77,22 +61,97 @@
 (make-directory "~/.emacs-auto-save/" t)
 (make-directory "~/.emacs-backups/" t)
 (make-directory "~/.emacs-lock/" t)
-
-
-
 ;; customize custom el
 (setq custom-file (locate-user-emacs-file "custom.el"))
 
-
-
-
-;;; UI
 (menu-bar-mode -1)
 (tool-bar-mode -1)
 (scroll-bar-mode -1)
 (blink-cursor-mode -1)
 (global-display-line-numbers-mode 1)
 (global-visual-line-mode t)
+
+
+(setq sgml-quick-keys 'close) ;; sublime text autoclose tag
+
+
+;; PACKAGES 
+
+;;; PERSONAL
+;;;; newsticker (builtin)
+;; (use-package newsticker
+;;   :config ) (setq newsticker-url-list
+;;               '(
+;;                 ("Hacker News" "https://hnrss.org/frontpage")
+;;                 ("eu" "https://www.euronews.com/rss?format=mrss&level=theme&name=european-union")
+;;                 ("LWN" "https://lwn.net/headlines/rss")
+;;               ))
+
+;;;; elfeed
+;; (use-package elfeed
+;;   :ensure t
+;;   :defer t
+;;   :config
+;;   (setq elfeed-db-directory "~/.config/emacs/elfeed"
+;;         elfeed-curl-max-connections 8
+;;         elfeed-search-filter "@6-months-ago +unread"
+;;         elfeed-feeds
+;;         '(("https://nullprogram.com/feed/" emacs)
+;;           ("https://openai.com/blog/rss.xml" ai)
+;;           ("http://planet.emacsen.org/atom.xml" emacs community)))
+;;   ;;exlcude modes from evil:
+;;     (add-to-list 'evil-emacs-state-modes 'elfeed-search-mode)
+;;     (add-to-list 'evil-emacs-state-modes 'elfeed-show-mode)
+;;     (add-to-list 'evil-emacs-state-modes 'elfeed-tree-mode)
+;; )
+;;;; elfeed org
+;; (use-package elfeed-org
+;;   :ensure t
+;;   :after elfeed
+;;   :config
+;;   (elfeed-org)
+;;   (setq rmh-elfeed-org-files '("~/Documents/org/feeds.org")))
+
+;;(package-install 'elfeed-goodies)
+;;(require 'elfeed)
+;;(require 'elfeed-goodies)
+;;(elfeed-goodies/setup)
+
+;;; music player
+;;;; see emms, mpd, bongo, listen.el
+
+
+;;; TERMINAL 
+(use-package clipetty
+  :ensure t
+  :hook (after-init . global-clipetty-mode))
+
+;; TODO adjust scroll speed
+
+;;; UI
+
+;;;; dashboard
+;; (use-package dashboard
+;;   :ensure t
+;;   :defer t
+;;   :init
+;;   (setq initial-buffer-choice 'dashboard-open)
+;;   (setq dashboard-set-heading-icons t)
+;;   (setq dashboard-set-file-icons t)
+;;   (setq dashboard-banner-logo-title "Emacs Is More Than A Text Editor!")
+;;   (setq dashboard-startup-banner "~/.config/ascii/emacs.txt") 
+;;   (setq dashboard-center-content nil) ;; set to 't' for centered content
+;;   (setq dashboard-items '((recents . 5)
+;;                           (projects . 3)
+;;                           ))
+;;   :custom
+;;   (dashboard-modify-heading-icons '((recents . "file-text")
+;; 				      (bookmarks . "book")))
+;;   :config
+;;   (dashboard-setup-startup-hook))
+(setq inhibit-startup-screen t)
+
+;;;; centaur tabs
 (use-package centaur-tabs
   :ensure t
   :demand
@@ -102,30 +161,39 @@
   ("C-<prior>" . centaur-tabs-backward)
   ("C-<next>" . centaur-tabs-forward))
 (which-key-mode)
-(use-package doom-modeline
-  :ensure t
-  :defer t
-  :init (doom-modeline-mode 1)
-  :config
-  (setq doom-modeline-height 35      ;; sets modeline height
-        doom-modeline-bar-width 5    ;; sets right bar width
-        doom-modeline-persp-name t   ;; adds perspective name to modeline
-        doom-modeline-persp-icon t)) ;; adds folder icon next to persp name
+
+;;;; modeline
+;; (use-package doom-modeline
+;;   :ensure t
+;;   :defer t
+;;   :init (doom-modeline-mode 1)
+;;   :config
+;;   (setq doom-modeline-height 35      ;; sets modeline height
+;;         doom-modeline-bar-width 5    ;; sets right bar width
+;;         doom-modeline-persp-name t   ;; adds perspective name to modeline
+;;         doom-modeline-persp-icon t)) ;; adds folder icon next to persp name
+
+;;;; rainbow mode
 (use-package rainbow-mode
   :ensure t
   :defer t
   :diminish
   :hook org-mode prog-mode)
-;;;; THEMES
+
+;;;; doom themes
 (use-package doom-themes
   :ensure t
   :config
   (load-theme 'doom-homage-black t)) ;;set theme here
+
+;;;; nerd icons
 (use-package nerd-icons
   :ensure t)
 (defadvice load-theme 
   (before theme-dont-propagate activate)
   (mapc #'disable-theme custom-enabled-themes))
+
+;;;; git gutter
 (use-package git-gutter
   :ensure t
   :defer t
@@ -134,7 +202,7 @@
 
 
 ;;; PROGRAMMING
-
+;;;; undo tree
 (use-package undo-tree
   :ensure t
   :defer t
@@ -142,6 +210,7 @@
   :config ;; Prevent undo tree files from polluting your git repo
     (setq undo-tree-history-directory-alist '(("." . "~/.config/emacs/undo"))))
 
+;;;; treesit auto
 (use-package treesit-auto
   :ensure t
   ;; :defer t could cause issues
@@ -151,13 +220,20 @@
   (treesit-auto-add-to-auto-mode-alist 'all)
   (global-treesit-auto-mode))
 
-;;;; TOOLING
-
-;;todo magit
+;;;; magit
 (unless (package-installed-p 'magit)
   (package-install 'magit))
 
-;;todo vterm
+;;;; eshell syntax highlighting
+(use-package eshell-syntax-highlighting
+  :after eshell-mode
+  :ensure t ;; Install if not already installed.
+  :config
+  ;; Enable in all Eshell buffers.
+  (eshell-syntax-highlighting-global-mode +1))
+
+
+;;;; vterm
 (use-package vterm
   :ensure t
   :defer t
@@ -166,10 +242,12 @@
       vterm-max-scrollback 5000))
 (setq vterm-timer-delay nil)
 
+;;;; emamux
 (use-package emamux
   :ensure t
   :defer )
 
+;;;; lsp mode
 (use-package lsp-mode
   :ensure t
   :defer t
@@ -193,10 +271,12 @@
 ;; format on save
 (add-hook 'before-save-hook #'lsp-format-buffer)
 
+;;;; lsp java
 (use-package lsp-java
   :ensure t
   :config (add-hook 'java-mode-hook 'lsp))
 
+;;;; eglot
 (use-package eglot
   :ensure t
   :hook (java-mode . eglot-ensure)
@@ -205,7 +285,7 @@
                '(java-ts-mode . ("jdtls"))
                '(scheme-mode . ("guile-lsp-server"))))
 
-;;errors
+;;;; flycheck
 (use-package flycheck
   :ensure t
   :defer t
@@ -214,10 +294,12 @@
 
 
 
-;;;; DEBUG
+;;;; esup
 (use-package esup
   :defer t
   :ensure t)
+
+;;;; dap mode
 ;; (use-package dap-mode
 ;;   :ensure t)
 ;; ;; (dap-mode 1)
@@ -236,7 +318,7 @@
 ;; ;;If gdb is not on your PATH, set or customize dap-gdb-debug-program with the flags requried to start it in DAP mode, e.g.:  
 ;; ;; (setq dap-gdb-debug-program '("/path/to/gdb" "-i" "dap"))
 
-;; OR use dape instead
+;;;; dape (dap mode alternative)
 ;; (use-package dape
 ;;   :ensure t
 ;;   :preface
@@ -279,18 +361,19 @@
 ;;   :custom
 ;;   (repeat-mode +1))
 
-;;;; COMPLETION
+
+;;;; corfu - completion 
 (use-package corfu
   :ensure t
   :defer t
- :custom
-  (corfu-auto t)
-  (corfu-auto-delay 0.2)       ; Wait 200ms before showing suggestions
-  (corfu-auto-prefix 2)       ; Show after 2 characters
+  :custom
+    (corfu-auto t)
+    (corfu-auto-delay 0.2)       ; Wait 200ms before showing suggestions
+    (corfu-auto-prefix 2)       ; Show after 2 characters
   :init
-  (global-corfu-mode))
+    (global-corfu-mode))
 
-;; Add extensions
+;;;; cape - completion
 (use-package cape
   :ensure t
   :defer t
@@ -314,6 +397,7 @@
   ;; ...
 )
 
+;;;; dired open
 (use-package dired-open
   :ensure t
   :defer t
@@ -323,6 +407,7 @@
                                 ("png" . "sxiv")
                                 ("mkv" . "mpv")
                                 ("mp4" . "mpv"))))
+;;;; peep dired
 (use-package peep-dired
   :ensure t
   :defer t
@@ -334,7 +419,7 @@
     (evil-define-key 'normal peep-dired-mode-map (kbd "j") 'peep-dired-next-file)
     (evil-define-key 'normal peep-dired-mode-map (kbd "k") 'peep-dired-prev-file))
 
-;; orderless search
+;;;; orderless search
 (use-package orderless
   :ensure t
   :defer t
@@ -343,7 +428,7 @@
   (completion-category-overrides '((file (styles partial-completion))))
   (completion-pcm-leading-wildcard t)) ;; Emacs 31: partial-completion behaves like substring
 
-;; Enable Vertico.
+;;;; vertico
 (use-package vertico
   :ensure t
   :defer t
@@ -355,8 +440,7 @@
   :init
   (vertico-mode))
 
-;; CONSULT
-;; Example configuration for Consult
+;;;; consult
 (use-package consult
     :ensure t
   :defer t
@@ -458,7 +542,7 @@
   ;; (keymap-set consult-narrow-map (concat consult-narrow-key " ?") #'consult-narrow-help)
 )
 
-;; Enable rich annotations using the Marginalia package
+;;;; marginalia
 (use-package marginalia
   :ensure t
   :defer t
@@ -476,28 +560,102 @@
   ;; package.
   (marginalia-mode))
 
+;;; LLM
+;;;; gptel as the base
+(use-package gptel
+  :ensure t
+  :defer t
+  :init
+    ;; extras: elysium, corfu integration, cape integration
+    (gptel-make-deepseek "DeepSeek"       ;Any name you want
+    :stream t                           ;for streaming responses
+    :key 'gptel-api-key-from-auth-source)               ;can be a function that returns the key
 
-;;;; MINOR MODES
+    ;; The above code makes the backend available to select. If you want it to be the default backend for gptel, you can set this as the value of gptel-backend. Use this instead of the above.
+    ;; OPTIONAL configuration
+    (setq gptel-model   'deepseek-flash
+        gptel-backend (gptel-make-deepseek "DeepSeek"
+                        :stream t
+                        :key 'gptel-api-key-from-auth-source))
+
+    ;; SOURCE https://gptel.org/manual.html#org0044576
+    ;;  The Model Context Protocol (MCP) is a protocol for providing resources and tools to LLMs, and many MCP servers exist that provide LLM tools for file access, database connections, API integrations etc. The [BROKEN LINK: mcp.el] package for Emacs can act as an MCP client and manage these tool calls for gptel.
+
+    ;; To use MCP servers with gptel, you thus need three pieces:
+
+    ;;     The mcp.el package for Emacs, available on MELPA.
+    ;;     MCP servers configured for and running via mcp.el.
+    ;;     gptel and access to an LLM
+
+    ;; gptel includes gptel-integrations, a small library to make this more convenient. This library is not automatically loaded by gptel, so if you would like to use it you have to require it: 
+
+  )
+
+;;;; mcp for gptel
+;; SOURCE https://github.com/lizqwerscott/mcp.el
+(use-package mcp
+  :ensure t
+  :defer t
+  :after gptel
+  :custom (mcp-hub-servers
+            `(("filesystem" . (:command "npx"
+                              :args ("-y" "@modelcontextprotocol/server-filesystem")
+                              :roots ("/home/charalambos/Documents/clankers/"))) ;;Access to all projects, see if we can integrate with project.el
+             ("fetch" . (:command "uvx" :args ("mcp-server-fetch")))
+             ;; ("qdrant" . (:url "[http://localhost:8000/sse](http://localhost:8000/sse)"))
+             ;; ("graphlit" . (
+             ;;                :command "npx"
+             ;;                :args ("-y" "graphlit-mcp-server")
+             ;;                :env (
+             ;;                      :GRAPHLIT_ORGANIZATION_ID "your-organization-id"
+             ;;                      :GRAPHLIT_ENVIRONMENT_ID "your-environment-id"
+             ;;                      :GRAPHLIT_JWT_SECRET "your-jwt-secret")))
+             ))
+  :config (require 'mcp-hub)
+  :hook (after-init . mcp-hub-start-all-server)
+  :init (require 'gptel-integrations)
+  )
+
+;;;; ECA (editor code assistant)
+(use-package eca
+  :defer t
+  :vc (:url "https://github.com/editor-code-assistant/eca-emacs" :rev :newest))
+
+
+;;;; justl
 (use-package justl
   :ensure t)
 
+;;;; devdocs
 (use-package devdocs
   :defer t
   :ensure t)
 
+;;;; csv mode
 (use-package csv-mode
   :defer t
   :ensure t)
 
+
+;;;; auctex
 (use-package auctex
   ;;:defer t
   :ensure t)
 
+;;;; olivetti
 (use-package olivetti
   :ensure t
   :defer t)
 
-;;;; FOCUSING
+;;;; writeroom mode
+(use-package writeroom-mode
+  :ensure t
+  :defer t)
+
+
+
+;;; FUNCTIONS
+;;;; functions
 (defun my/olivetti-setup ()
   (if olivetti-mode
       (progn
@@ -512,11 +670,79 @@
 
 (add-hook 'olivetti-mode-hook #'my/olivetti-setup)
 
-(use-package writeroom-mode
-  :ensure t
-  :defer t)
+(defun my/mcp-set-root-to-current-dir ()
+  "Set filesystem MCP root to the current directory."
+  (interactive)
+  (mcp-set-roots "filesystem"
+                 (list (expand-file-name default-directory))))
+
+(defun my/project-run-task ()
+  (interactive)
+  (let* ((project (project-current))
+         (root (if project
+                   (project-root project)
+                 (user-error "Not inside a project")))
+         (dir (expand-file-name "scripts" root)))
+
+    (unless (file-directory-p dir)
+      (user-error "No scripts directory in %s" root))
+
+    (let* ((files (directory-files dir nil "\\.sh$"))
+           (choice (completing-read "Select script: " files nil t))
+           (script (expand-file-name choice dir))
+           (buffer (get-buffer-create "*Project Task*"))
+           (command (format "bash %s" (shell-quote-argument script))))
+
+      (with-current-buffer buffer
+        (erase-buffer)
+        (insert (format "$ %s\n\n" command)))
+
+      (let ((process (start-process-shell-command
+                      "project-task"
+                      buffer
+                      command)))
+        (display-buffer buffer)))))
+
+(defun my/just-run ()
+  (interactive)
+  (let* ((recipes (split-string
+                   (string-trim
+                    (shell-command-to-string "just --summary"))
+                   " " t))
+         (recipe (completing-read "Just recipe: " recipes nil t)))
+    (compile (concat "just --color never "
+                     (shell-quote-argument recipe)))))
+
+(defun my/reload-config ()
+  (interactive)
+  (load-file "~/.config/emacs/init.el"))
+
+(defun my/open-config ()
+  (interactive)
+  (find-file user-init-file))
+
+(defun my/toggle-vterm ()
+  (interactive)
+  (if (derived-mode-p 'vterm-mode)
+      (previous-buffer)
+    (vterm)))
+
+(defun my/toggle-light-mode ()
+  (interactive)
+  (load-theme 'modus-operandi-tinted t))
+
+(defun my/toggle-dark-mode ()
+  (interactive)
+  (load-theme 'modus-vivendi-deuteranopia t))
+
+(defun my/open-current-file-with-default-app ()
+  (interactive)
+  (when buffer-file-name
+    (call-process "xdg-open" nil 0 nil buffer-file-name)))
+
 
 ;;; ORG MODE 
+;;;; org mode
 (require 'org)
 (require 'calendar)
 (require 'diary-lib)
@@ -563,21 +789,24 @@
 ;; (add-hook 'diary-nongregorian-listing-hook
 ;;           #'diary-icalendar-display-entries)
 
+;;;; toc org
 (use-package toc-org
     :ensure t
     :commands toc-org-enable
     :init (add-hook 'org-mode-hook 'toc-org-enable))
-
 (add-hook 'org-mode-hook 'org-indent-mode)
+
+;;;; org bullets
 (use-package org-bullets
   :ensure t)
 (add-hook 'org-mode-hook (lambda () (org-bullets-mode 1)))
 
+;;;; ox gfm 
+;; github flavored markdown
 (use-package ox-gfm
   :ensure t
   :defer t
   :after org)
-
 (defvar my-notes-dir "~/wiki/org")
 (defvar my-site-dir "~/wiki/org/site")
 
@@ -614,7 +843,6 @@
 ;;           (ansi-color-apply-on-region beg end))))))
 ;; (add-hook 'org-babel-after-execute-hook 'ek/babel-ansi)
 
-;;; AUTHORING
 (setq TeX-auto-save t)
 (setq TeX-parse-self t)
 (setq-default TeX-master nil)
@@ -632,7 +860,7 @@
 ;; Spell-check Org files.
 (add-hook 'org-mode-hook #'flyspell-mode)
 
-;; Journal mode
+;;;; Journal mode
 (use-package org-journal
   :ensure t
   :custom
@@ -643,69 +871,16 @@
   :bind
   ("C-c d" . org-journal-new-entry))
 
-;;; LLM integration 
-;;;; GPTEL as the base
-(use-package gptel
-  :ensure t
-  :defer t)
-;; extras: elysium, corfu integration, cape integration
-(gptel-make-deepseek "DeepSeek"       ;Any name you want
-  :stream t                           ;for streaming responses
-  :key 'gptel-api-key-from-auth-source)               ;can be a function that returns the key
+;;; LISP
+;;;; paredit
+(use-package paredit :ensure t)
 
-;; The above code makes the backend available to select. If you want it to be the default backend for gptel, you can set this as the value of gptel-backend. Use this instead of the above.
-;; OPTIONAL configuration
-(setq gptel-model   'deepseek-flash
-      gptel-backend (gptel-make-deepseek "DeepSeek"
-                      :stream t
-                      :key 'gptel-api-key-from-auth-source))
+;;;; geiser
+(use-package geiser-guile :ensure t)
+(use-package geiser-racket :ensure t)
+(use-package slime :ensure t :config (setq inferior-lisp-program "sbcl"))
 
-;; SOURCE https://gptel.org/manual.html#org0044576
-;;  The Model Context Protocol (MCP) is a protocol for providing resources and tools to LLMs, and many MCP servers exist that provide LLM tools for file access, database connections, API integrations etc. The [BROKEN LINK: mcp.el] package for Emacs can act as an MCP client and manage these tool calls for gptel.
-
-;; To use MCP servers with gptel, you thus need three pieces:
-
-;;     The mcp.el package for Emacs, available on MELPA.
-;;     MCP servers configured for and running via mcp.el.
-;;     gptel and access to an LLM
-
-;; gptel includes gptel-integrations, a small library to make this more convenient. This library is not automatically loaded by gptel, so if you would like to use it you have to require it: 
-
-;; SOURCE https://github.com/lizqwerscott/mcp.el
-(use-package mcp
-  :ensure t
-  :defer t
-  :after gptel
-  :custom (mcp-hub-servers
-            `(("filesystem" . (:command "npx"
-                              :args ("-y" "@modelcontextprotocol/server-filesystem")
-                              :roots ("/home/charalambos/Documents/clankers/"))) ;;Access to all projects, see if we can integrate with project.el
-             ("fetch" . (:command "uvx" :args ("mcp-server-fetch")))
-             ;; ("qdrant" . (:url "[http://localhost:8000/sse](http://localhost:8000/sse)"))
-             ;; ("graphlit" . (
-             ;;                :command "npx"
-             ;;                :args ("-y" "graphlit-mcp-server")
-             ;;                :env (
-             ;;                      :GRAPHLIT_ORGANIZATION_ID "your-organization-id"
-             ;;                      :GRAPHLIT_ENVIRONMENT_ID "your-environment-id"
-             ;;                      :GRAPHLIT_JWT_SECRET "your-jwt-secret")))
-             ))
-  :config (require 'mcp-hub)
-  :hook (after-init . mcp-hub-start-all-server))
-(require 'gptel-integrations)
-
-;;;; ECA (editor code assistant)
-(use-package eca
-  :defer t
-  :vc (:url "https://github.com/editor-code-assistant/eca-emacs" :rev :newest))
-
-
-;; Once loaded, you can run the gptel-mcp-connect and gptel-mcp-disconnect commands to register and unregister MCP-provided tools in gptel. These will also show up in the tools menu in gptel, accessed via M-x gptel-menu or M-x gptel-tools:
-
-(setq sgml-quick-keys 'close) ;; sublime text autoclose tag
-
-
-;;; KEYBINDS
+;;;; evil mode
 (use-package evil
      :ensure t
      :config
@@ -713,111 +888,7 @@
      (evil-set-undo-system 'undo-tree)
 )
 
-;; set evil mode space to C-c
-;; (evil-define-key 'normal 'global
-;;   (kbd "SPC") 'mode-specific-command-prefix)
-;; Zoom in and out
-(global-set-key (kbd "C-=") 'text-scale-increase)
-(global-set-key (kbd "C--") 'text-scale-decrease)
-(global-set-key (kbd "<C-wheel-up>") 'text-scale-increase)
-(global-set-key (kbd "<C-wheel-down>") 'text-scale-decrease)
-;; USE XCLIP ??
-;; (global-set-key (kbd "C-c t x") #'xterm-mouse-mode) 
-
-(defun my/reload-config ()
-  (interactive)
-  (load-file "~/.config/emacs/init.el"))
-
-(defun my/open-config ()
-  (interactive)
-  (find-file user-init-file))
-
-(defun my/toggle-vterm ()
-  (interactive)
-  (if (derived-mode-p 'vterm-mode)
-      (previous-buffer)
-    (vterm)))
-
-;; (defun my/org-link-info (link)
-;;   (let ((path (org-element-property :path link))
-;;         (type (org-element-property :type link))
-;;         (desc (substring-no-properties (nth 2 link))))
-;;     (list type path desc)))
-;; 
-;; (defun my/org-extract-links
-;;     (org-element-map (org-element-parse-buffer) 'link 'my/org-link-info)
-;; )
-
-
-
-(defun my/mcp-set-root-to-current-dir ()
-  "Set filesystem MCP root to the current directory."
-  (interactive)
-  (mcp-set-roots "filesystem"
-                 (list (expand-file-name default-directory))))
-
-(defun my/project-run-task ()
-  (interactive)
-  (let* ((project (project-current))
-         (root (if project
-                   (project-root project)
-                 (user-error "Not inside a project")))
-         (dir (expand-file-name "scripts" root)))
-
-    (unless (file-directory-p dir)
-      (user-error "No scripts directory in %s" root))
-
-    (let* ((files (directory-files dir nil "\\.sh$"))
-           (choice (completing-read "Select script: " files nil t))
-           (script (expand-file-name choice dir))
-           (buffer (get-buffer-create "*Project Task*"))
-           (command (format "bash %s" (shell-quote-argument script))))
-
-      (with-current-buffer buffer
-        (erase-buffer)
-        (insert (format "$ %s\n\n" command)))
-
-      (let ((process (start-process-shell-command
-                      "project-task"
-                      buffer
-                      command)))
-        (display-buffer buffer)))))
-
-(defun my/just-run ()
-  (interactive)
-  (let* ((recipes (split-string
-                   (string-trim
-                    (shell-command-to-string "just --summary"))
-                   " " t))
-         (recipe (completing-read "Just recipe: " recipes nil t)))
-    (compile (concat "just --color never "
-                     (shell-quote-argument recipe)))))
-
-(global-set-key (kbd "C-c t t") #'my/toggle-vterm)
-
-
-
-;; search and replace, could also do C-c s r
-;; (global-set-key (kbd "C-c r") 'query-replace)
-;; (global-set-key (kbd "C-c R") 'query-replace-regexp)   
-(global-set-key (kbd "C-c t e") #'evil-mode)
-;; (global-set-key (kbd "C-c c") 'comment-line)
-(global-set-key (kbd "C-c e r") #'my/reload-config) 
-(global-set-key (kbd "C-c e e") #'my/open-config)
-
-(defun my/toggle-light-mode ()
-  (interactive)
-  (load-theme 'doom-homage-white t))
-
-(defun my/toggle-dark-mode ()
-  (interactive)
-  (load-theme 'doom-homage-black t))
-
-(defun my/open-current-file-with-default-app ()
-  (interactive)
-  (when buffer-file-name
-    (call-process "xdg-open" nil 0 nil buffer-file-name)))
-
+;;;; general el
 (use-package general
   :ensure t
   :config
@@ -835,6 +906,9 @@
     ;; "bn" '(next-buffer :wk "Next buffer")
     ;; "bp" '(previous-buffer :wk "Previous buffer")
     ;; "br" '(revert-buffer :wk "Reload buffer")
+
+    ;; shell
+    "ss" '(shell-command :wk "shell")
 
     ;; Editing
     "c"  '(comment-line :wk "Comment line")
@@ -883,69 +957,30 @@
     "gm" '(gptel-menu :wk "GPT menu")
     "gc" '(gptel-mcp-connect :wk "MCP connect")
     "gd" '(my/mcp-set-root-to-current-dir :wk "MCP set to current dir")
-
-
+    "bo" '(consult-outline :wk "consult outline buffer")
     "jd" '(org-journal-new-entry :wk "new daily journal")
   )
 )
 
+;;; KEYBINDS
+;;;; keybinds
+(global-set-key (kbd "C-=") 'text-scale-increase)
+(global-set-key (kbd "C--") 'text-scale-decrease)
+(global-set-key (kbd "<C-wheel-up>") 'text-scale-increase)
+(global-set-key (kbd "<C-wheel-down>") 'text-scale-decrease)
+(global-set-key (kbd "C-c t t") #'my/toggle-vterm)
+;; search and replace, could also do C-c s r
+;; (global-set-key (kbd "C-c r") 'query-replace)
+;; (global-set-key (kbd "C-c R") 'query-replace-regexp)   
+(global-set-key (kbd "C-c t e") #'evil-mode)
+;; (global-set-key (kbd "C-c c") 'comment-line)
+(global-set-key (kbd "C-c e r") #'my/reload-config) 
+(global-set-key (kbd "C-c e e") #'my/open-config)
 (with-eval-after-load 'lsp-mode
   (evil-define-key 'normal lsp-mode-map
     (kbd "SPC l") lsp-command-map))
 (evil-define-key 'normal global-map
   (kbd "SPC SPC") #'execute-extended-command)
-(provide 'keybindings)
-
-;;;; LISP
-(use-package paredit :ensure t)
-;; guile scheme
-(use-package geiser-guile :ensure t)
-(use-package geiser-racket :ensure t)
-(use-package slime :ensure t :config (setq inferior-lisp-program "sbcl"))
-
-;;; GOODIES
-;;;;RSS
-;;newsticker (builtin)
-;; (use-package newsticker
-;;   :config ) (setq newsticker-url-list
-;;               '(
-;;                 ("Hacker News" "https://hnrss.org/frontpage")
-;;                 ("eu" "https://www.euronews.com/rss?format=mrss&level=theme&name=european-union")
-;;                 ("LWN" "https://lwn.net/headlines/rss")
-;;               ))
-
-(use-package elfeed
-  :ensure t
-  :defer t
-  :config
-  (setq elfeed-db-directory "~/.config/emacs/elfeed"
-        elfeed-curl-max-connections 8
-        elfeed-search-filter "@6-months-ago +unread"
-        elfeed-feeds
-        '(("https://nullprogram.com/feed/" emacs)
-          ("https://openai.com/blog/rss.xml" ai)
-          ("http://planet.emacsen.org/atom.xml" emacs community)))
-  ;;exlcude modes from evil:
-    (add-to-list 'evil-emacs-state-modes 'elfeed-search-mode)
-    (add-to-list 'evil-emacs-state-modes 'elfeed-show-mode)
-    (add-to-list 'evil-emacs-state-modes 'elfeed-tree-mode)
-)
-(use-package elfeed-org
-  :ensure t
-  :after elfeed
-  :config
-  (elfeed-org)
-  (setq rmh-elfeed-org-files '("~/Documents/org/feeds.org")))
-
-;;(package-install 'elfeed-goodies)
-;;(require 'elfeed)
-;;(require 'elfeed-goodies)
-;;(elfeed-goodies/setup)
-
-;; music player
-;; see emms, mpd, bongo, listen.el
-
-
 
 (provide 'init)
 ;;; init.el ends here
